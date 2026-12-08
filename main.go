@@ -29,9 +29,5 @@ func run() error {
 	//	mwLogger := gecho.NewLogger(gecho.NewConfig(gecho.WithShowCaller(false), gecho.WithLogLevel(logLevel)))
 	logger.Info("Logger initialized")
 
-	// Initialize database
-	logger.Warn("Database logic not implemented")
-	// some day
-
 	return nil
 }

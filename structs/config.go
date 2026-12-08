@@ -1,5 +1,7 @@
 package structs
 
+import "time"
+
 type Config struct {
 	Server    *ServerConfig
 	Database  *DatabaseConfig
@@ -14,6 +16,17 @@ type ServerConfig struct {
 }
 
 type DatabaseConfig struct {
+	Host        string
+	Port        int
+	User        string
+	Password    string
+	Name        string
+	MaxConns    int
+	MinConns    int
+	MaxLifetime time.Duration
+	MaxIdleTime time.Duration
+	ReadTimeout time.Duration
+	WriteTimeout time.Duration
 }
 
 type CorsConfig struct {
