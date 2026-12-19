@@ -19,7 +19,7 @@ func GetConfig() *structs.Config {
 		configInstance = &structs.Config{
 			Server: &structs.ServerConfig{
 				LogLevel: getEnvAsString("LOG_LEVEL", "INFO"),
-				Address:  getEnvAsString("SERVER_ADDR", ":8080"),
+				Address:  getEnvAsString("SERVER_ADDR", ":8079"),
 			},
 			Database:  getDatabaseConfig(),
 			Cors:      &structs.CorsConfig{},

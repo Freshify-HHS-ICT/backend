@@ -17,5 +17,5 @@ RUN apk add --no-cache ca-certificates \
 COPY --from=build --chown=app:app /out/backend /usr/local/bin/backend
 
 USER app
-EXPOSE 8080
+EXPOSE 8079
 ENTRYPOINT ["/usr/local/bin/backend"]
