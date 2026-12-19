@@ -13,20 +13,20 @@ type Config struct {
 
 type ServerConfig struct {
 	LogLevel string
+	Address  string
 }
 
 type DatabaseConfig struct {
-	Host        string
-	Port        int
-	User        string
-	Password    string
-	Name        string
-	MaxConns    int
-	MinConns    int
-	MaxLifetime time.Duration
-	MaxIdleTime time.Duration
-	ReadTimeout time.Duration
-	WriteTimeout time.Duration
+	Host           string
+	Port           int
+	User           string
+	Password       string
+	Name           string
+	MaxConns       int
+	MinConns       int
+	MaxLifetime    time.Duration
+	MaxIdleTime    time.Duration
+	ConnectTimeout time.Duration
 }
 
 type CorsConfig struct {

@@ -28,6 +28,7 @@ go.work.sum
 # env file
 .env
 .env.*
+!.env.example
 !secrets.enc.env
 *.age
 keys.txt

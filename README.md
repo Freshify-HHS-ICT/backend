@@ -45,11 +45,10 @@ Omit id in the question to the server because the database creates it automatica
 }
 ```
 
-### -> DELETE /delete
+### -> DELETE /products/delete/{product_id}
 
-To delete a product use /product/delete/${product_id} in the url. No body needed. 
+No body is needed. The product ID is supplied in the URL.
 
-The body contains the product id.
 #### A (example): 
 ```json
 {
@@ -101,7 +100,7 @@ Returns the product with the updates fields.
 }
 ```
 
-### -> GET /
+### -> GET /products/get
 
 There are 2 routes for getting products. Which one you should use depends on if you need all products with some filter listed or a singular product by their UUID. It's not needed to use a body for fetching products. Use the url again like with DELETE. For all products with filters this is:
 ```curl
@@ -132,10 +131,10 @@ GET https://url.com/products/get?limit=10&sort=asc
 }
 ```
 
-When fetching a single product by their barcode or uuid use the following:
+When fetching a single product by barcode or UUID use the following:
 
 ```curl
-GET https://url.com/products/get/${uuid/barcode}?limit=10&sort=asc
+GET https://url.com/products/get/{uuid-or-barcode}
 ```
 
 The server will figure out if you parsed an UUID or barcode automatically and returns the following:
@@ -156,3 +155,17 @@ The server will figure out if you parsed an UUID or barcode automatically and re
   }
 }
 ```
+
+`sort` orders the collection by product name and accepts `asc` or `desc`.
+The default limit is 50; accepted limits are 1 through 100. Creating a
+duplicate normalized brand/name or barcode returns HTTP 409 without changing
+the existing product. Editing requires `"edit": true` and a valid product UUID.
+
+## Running locally
+
+Copy `.env.example` to `.env`, then start PostgreSQL with
+`docker compose -f infra/docker-compose.yml up -d`. The database schema is
+created on first startup and checked by the backend on every startup. Run the
+server from this directory with `go run .`. The local Compose password is for
+development only; configure credentials through environment variables in
+other environments.

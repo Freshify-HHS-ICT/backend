@@ -19,6 +19,7 @@ func GetConfig() *structs.Config {
 		configInstance = &structs.Config{
 			Server: &structs.ServerConfig{
 				LogLevel: getEnvAsString("LOG_LEVEL", "INFO"),
+				Address:  getEnvAsString("SERVER_ADDR", ":8080"),
 			},
 			Database:  getDatabaseConfig(),
 			Cors:      &structs.CorsConfig{},
@@ -33,16 +34,15 @@ func GetConfig() *structs.Config {
 
 func getDatabaseConfig() *structs.DatabaseConfig {
 	return &structs.DatabaseConfig{
-		Host:         getEnvAsString("DB_HOST", "localhost"),
-		Port:         getEnvAsInt("DB_PORT", 5432),
-		User:         getEnvAsString("DB_USER", "postgres"),
-		Password:     getEnvAsString("DB_PASSWORD", "postgres"),
-		Name:         getEnvAsString("DB_NAME", "mamabloemetjes"),
-		MaxConns:     getEnvAsInt("DB_MAX_CONNS", 10),
-		MinConns:     getEnvAsInt("DB_MIN_CONNS", 2),
-		MaxLifetime:  getEnvAsTimeDuration("DB_MAX_LIFETIME", time.Hour),
-		MaxIdleTime:  getEnvAsTimeDuration("DB_MAX_IDLE_TIME", 30*time.Minute),
-		ReadTimeout:  getEnvAsTimeDuration("DB_READ_TIMEOUT", 5*time.Second),
-		WriteTimeout: getEnvAsTimeDuration("DB_WRITE_TIMEOUT", 5*time.Second),
+		Host:           getEnvAsString("DB_HOST", "localhost"),
+		Port:           getEnvAsInt("DB_PORT", 5432),
+		User:           getEnvAsString("DB_USER", "freshify"),
+		Password:       getEnvAsString("DB_PASSWORD", "freshify_dev_password"),
+		Name:           getEnvAsString("DB_NAME", "freshify"),
+		MaxConns:       getEnvAsInt("DB_MAX_CONNS", 10),
+		MinConns:       getEnvAsInt("DB_MIN_CONNS", 2),
+		MaxLifetime:    getEnvAsTimeDuration("DB_MAX_LIFETIME", time.Hour),
+		MaxIdleTime:    getEnvAsTimeDuration("DB_MAX_IDLE_TIME", 30*time.Minute),
+		ConnectTimeout: getEnvAsTimeDuration("DB_CONNECT_TIMEOUT", 5*time.Second),
 	}
 }
