@@ -2,12 +2,12 @@ services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
+    networks:
+      - database
     environment:
       POSTGRES_DB: ${DB_NAME:-freshify}
       POSTGRES_USER: ${DB_USER:-freshify}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-freshify_dev_password}
-    ports:
-      - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ../sql/products.sql:/docker-entrypoint-initdb.d/001-products.sql:ro
@@ -22,11 +22,14 @@ services:
       context: ..
       dockerfile: Dockerfile
     restart: unless-stopped
+    networks:
+      - database
+      - api_ingress
     environment:
       SERVER_ADDR: ":8079"
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       DB_HOST: postgres
-      DB_PORT: "5433"
+      DB_PORT: "5432"
       DB_USER: ${DB_USER:-freshify}
       DB_PASSWORD: ${DB_PASSWORD:-freshify_dev_password}
       DB_NAME: ${DB_NAME:-freshify}
@@ -39,3 +42,8 @@ services:
 
 volumes:
   postgres_data:
+
+networks:
+  database:
+    internal: true
+  api_ingress:

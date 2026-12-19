@@ -165,7 +165,9 @@ the existing product. Editing requires `"edit": true` and a valid product UUID.
 
 Copy `.env.example` to `.env`, then start the full stack with
 `docker compose -f infra/docker-compose.yml up --build`. The API listens at
-`http://localhost:8079`; PostgreSQL is available locally on port 5432. Compose
+`http://localhost:8079`. PostgreSQL is not published to the host; the backend
+connects to it over a dedicated internal Compose network that only the backend
+and PostgreSQL join. The API is published separately on localhost. Compose
 waits for PostgreSQL to become healthy before starting the API. The database
 schema is created on first startup and checked by the backend on every startup.
 The local Compose password is for development only; configure credentials
