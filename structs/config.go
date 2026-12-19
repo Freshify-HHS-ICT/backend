@@ -30,6 +30,7 @@ type DatabaseConfig struct {
 }
 
 type CorsConfig struct {
+	AllowedOrigins []string
 }
 
 type AuthConfig struct {
@@ -39,4 +40,8 @@ type CacheConfig struct {
 }
 
 type RateLimitConfig struct {
+	RequestsPerMinute int
+	Burst             int
+	MaxClients        int
+	ClientIdleTimeout time.Duration
 }

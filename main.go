@@ -33,6 +33,13 @@ func run() error {
 		gecho.WithShowCaller(true),
 		gecho.WithLogLevel(logLevel),
 	))
+	if err := validateAllowedOrigins(cfg.Cors.AllowedOrigins); err != nil {
+		return fmt.Errorf("invalid CORS configuration: %w", err)
+	}
+	limiter, err := newRateLimiter(cfg.RateLimit)
+	if err != nil {
+		return fmt.Errorf("invalid rate limit configuration: %w", err)
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -45,14 +52,20 @@ func run() error {
 
 	mux := http.NewServeMux()
 	registerProductRoutes(mux, newProductStore(db), logger)
+	handler := securityHeaders(corsMiddleware(
+		cfg.Cors.AllowedOrigins,
+		logger,
+		rateLimitMiddleware(limiter, logger, mux),
+	))
 
 	server := &http.Server{
 		Addr:              cfg.Server.Address,
-		Handler:           gecho.Handlers.HandleLogging(mux, logger),
+		Handler:           gecho.Handlers.HandleLogging(handler, logger),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,
 		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    1 << 20,
 	}
 	serverErrors := make(chan error, 1)
 	go func() {

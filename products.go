@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -17,8 +18,11 @@ import (
 )
 
 const (
-	defaultProductLimit = 50
-	maxProductLimit     = 100
+	defaultProductLimit    = 50
+	maxProductLimit        = 100
+	maxProductNameBytes    = 200
+	maxProductBrandBytes   = 100
+	maxProductBarcodeBytes = 128
 )
 
 var (
@@ -327,6 +331,14 @@ func (api *productAPI) get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (api *productAPI) decode(w http.ResponseWriter, r *http.Request, destination any) bool {
+	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || mediaType != "application/json" {
+		api.send(w, gecho.BadRequest(w,
+			gecho.WithStatus(http.StatusUnsupportedMediaType),
+			gecho.WithMessage("Content-Type must be application/json"),
+		))
+		return false
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	decoder := json.NewDecoder(r.Body)
 	decoder.DisallowUnknownFields()
@@ -348,6 +360,16 @@ func (api *productAPI) validateProduct(w http.ResponseWriter, product Product, k
 	if product.Name == "" || product.Brand == "" || product.Barcode == "" {
 		api.send(w, gecho.BadRequest(w,
 			gecho.WithMessage("product.name, product.brand, and product.barcode are required"),
+		))
+		return Product{}, false
+	}
+	if len(product.Name) > maxProductNameBytes || len(product.Brand) > maxProductBrandBytes ||
+		len(product.Barcode) > maxProductBarcodeBytes ||
+		strings.ContainsRune(product.Name, '\x00') ||
+		strings.ContainsRune(product.Brand, '\x00') ||
+		strings.ContainsRune(product.Barcode, '\x00') {
+		api.send(w, gecho.BadRequest(w,
+			gecho.WithMessage("product fields exceed supported lengths or contain invalid characters"),
 		))
 		return Product{}, false
 	}

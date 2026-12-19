@@ -21,11 +21,20 @@ func GetConfig() *structs.Config {
 				LogLevel: getEnvAsString("LOG_LEVEL", "INFO"),
 				Address:  getEnvAsString("SERVER_ADDR", ":8079"),
 			},
-			Database:  getDatabaseConfig(),
-			Cors:      &structs.CorsConfig{},
-			Cache:     &structs.CacheConfig{},
-			RateLimit: &structs.RateLimitConfig{},
-			Auth:      &structs.AuthConfig{},
+			Database: getDatabaseConfig(),
+			Cors: &structs.CorsConfig{
+				AllowedOrigins: getEnvAsSlice("CORS_ALLOWED_ORIGINS", []string{
+					"https://freshify-hhs-ict.github.io",
+				}),
+			},
+			Cache: &structs.CacheConfig{},
+			RateLimit: &structs.RateLimitConfig{
+				RequestsPerMinute: getEnvAsInt("RATE_LIMIT_RPM", 120),
+				Burst:             getEnvAsInt("RATE_LIMIT_BURST", 20),
+				MaxClients:        getEnvAsInt("RATE_LIMIT_MAX_CLIENTS", 10000),
+				ClientIdleTimeout: getEnvAsTimeDuration("RATE_LIMIT_CLIENT_IDLE_TIMEOUT", 10*time.Minute),
+			},
+			Auth: &structs.AuthConfig{},
 		}
 	})
 

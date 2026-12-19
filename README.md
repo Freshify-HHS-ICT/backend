@@ -172,3 +172,18 @@ waits for PostgreSQL to become healthy before starting the API. The database
 schema is created on first startup and checked by the backend on every startup.
 The local Compose password is for development only; configure credentials
 through environment variables in other environments.
+
+## Security
+
+The API allows browser requests from `https://freshify-hhs-ict.github.io`.
+Browsers send an origin as scheme and host only, so `/scanner` cannot be
+restricted separately by CORS. The default limiter allows 120 requests per
+minute per client IP with a burst of 20; limits and the bounded client table
+are configurable with the `RATE_LIMIT_*` variables. The limiter intentionally
+uses the network peer address and does not trust `X-Forwarded-For`.
+
+The server also limits request sizes, requires JSON for write requests, sets
+security response headers, and uses bounded HTTP timeouts. CORS is not
+authentication: the API still accepts direct HTTP clients. Add authentication
+before exposing write routes beyond a trusted environment, and terminate TLS
+at a trusted reverse proxy for public deployment.

@@ -59,11 +59,17 @@ func newTestMux(repository productRepository) http.Handler {
 	return mux
 }
 
+func newJSONRequest(method, target, body string) *http.Request {
+	request := httptest.NewRequest(method, target, bytes.NewBufferString(body))
+	request.Header.Set("Content-Type", "application/json")
+	return request
+}
+
 func TestCreateProductTrimsFieldsAndReturnsDocumentedEnvelope(t *testing.T) {
 	repository := &fakeProductRepository{}
-	request := httptest.NewRequest(http.MethodPost, "/products/create", bytes.NewBufferString(
+	request := newJSONRequest(http.MethodPost, "/products/create",
 		`{"data":{"product":{"name":"  oat   milk ","brand":" Freshify ","barcode":"00123"}}}`,
-	))
+	)
 	response := httptest.NewRecorder()
 
 	newTestMux(repository).ServeHTTP(response, request)
@@ -93,9 +99,9 @@ func TestCreateProductTrimsFieldsAndReturnsDocumentedEnvelope(t *testing.T) {
 
 func TestCreateDuplicateDoesNotUpdateProduct(t *testing.T) {
 	repository := &fakeProductRepository{createErr: errProductExists}
-	request := httptest.NewRequest(http.MethodPost, "/products/create", bytes.NewBufferString(
+	request := newJSONRequest(http.MethodPost, "/products/create",
 		`{"data":{"product":{"name":"oat milk","brand":"Freshify","barcode":"00123"}}}`,
-	))
+	)
 	response := httptest.NewRecorder()
 
 	newTestMux(repository).ServeHTTP(response, request)
@@ -107,9 +113,9 @@ func TestCreateDuplicateDoesNotUpdateProduct(t *testing.T) {
 
 func TestEditRequiresExplicitEditFlag(t *testing.T) {
 	repository := &fakeProductRepository{}
-	request := httptest.NewRequest(http.MethodPatch, "/products/edit", bytes.NewBufferString(
+	request := newJSONRequest(http.MethodPatch, "/products/edit",
 		`{"data":{"product":{"id":"8491f265-def5-4e11-babf-2f7a268f9576","name":"oat milk","brand":"Freshify","barcode":"00123"}}}`,
-	))
+	)
 	response := httptest.NewRecorder()
 
 	newTestMux(repository).ServeHTTP(response, request)
@@ -139,14 +145,29 @@ func TestProductListValidatesAndAppliesFilters(t *testing.T) {
 
 func TestDecodeRejectsTrailingJSON(t *testing.T) {
 	repository := &fakeProductRepository{}
-	request := httptest.NewRequest(http.MethodPost, "/products/create", bytes.NewBufferString(
+	request := newJSONRequest(http.MethodPost, "/products/create",
 		`{"data":{"product":{"name":"oat milk","brand":"Freshify","barcode":"00123"}}} {}`,
-	))
+	)
 	response := httptest.NewRecorder()
 
 	newTestMux(repository).ServeHTTP(response, request)
 
 	if response.Code != http.StatusBadRequest || repository.createCalls != 0 {
+		t.Fatalf("status=%d create calls=%d", response.Code, repository.createCalls)
+	}
+}
+
+func TestDecodeRequiresJSONContentType(t *testing.T) {
+	repository := &fakeProductRepository{}
+	request := httptest.NewRequest(http.MethodPost, "/products/create", bytes.NewBufferString(
+		`{"data":{"product":{"name":"oat milk","brand":"Freshify","barcode":"00123"}}}`,
+	))
+	request.Header.Set("Content-Type", "text/plain")
+	response := httptest.NewRecorder()
+
+	newTestMux(repository).ServeHTTP(response, request)
+
+	if response.Code != http.StatusUnsupportedMediaType || repository.createCalls != 0 {
 		t.Fatalf("status=%d create calls=%d", response.Code, repository.createCalls)
 	}
 }
