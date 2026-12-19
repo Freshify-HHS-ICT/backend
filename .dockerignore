@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+secrets.enc.env
+*.age
+keys.txt
+infra
+coverage.*
+*.test
