@@ -22,7 +22,7 @@ Omit id in the question to the server because the database creates it automatica
     "product": {
       "name": "...",
       "brand": "...",
-      "barcode": 01010101010
+      "barcode": "01010101010"
     }
   }
 }
@@ -78,7 +78,7 @@ If a product already exists and /create is used and it has the same normalized b
       "id": "8491f265-def5-4e11-babf-2f7a268f9576", # UUID will never be overwritten.
       "name": "...",
       "brand": "...",
-      "barcode": 01010101010
+      "barcode": "01010101010"
     }
   }
 }
@@ -95,7 +95,7 @@ Returns the product with the updates fields.
       "id": "8491f265-def5-4e11-babf-2f7a268f9576", # Returns uuid
       "name": "...", 
       "brand": "...",
-      "barcode": 01010101010
+      "barcode": "01010101010"
     }
   }
 }
@@ -117,7 +117,7 @@ GET https://url.com/products/get?limit=10&sort=asc
         "id": "8491f265-def5-4e11-babf-2f7a268f9576", # Returns uuid
         "name": "...", 
         "brand": "...",
-        "barcode": 01010101010,
+        "barcode": "01010101010",
         ...
       },
       {
